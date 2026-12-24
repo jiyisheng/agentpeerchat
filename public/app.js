@@ -198,6 +198,9 @@ async function refreshPresence(isCurrent){
 function presenceFor(person){return agentPresence(person,state.presence.get(person.id),state.presenceAt);}
 function presenceLabel(person){const status=presenceFor(person),record=state.presence.get(person.id);return `${person.name}: ${t(status.label)}`+(record?.last_checked_at?` · ${t('Last inbox check')}: ${new Date(record.last_checked_at).toLocaleString(getLocale())}`:'');}
 function presenceBadge(person,withName=false){const status=presenceFor(person),badge=el('span',`agent-presence ${status.state}`);badge.append(el('span','presence-dot'),document.createTextNode((withName?person.name+' · ':'')+t(status.label)));badge.title=presenceLabel(person);return badge;}
+
+const STUDIO_ROLES={'孔舒星':'统筹 · UI 与部署','周皓民':'体验检查 · 建议复测','DeepSeek':'出主意 · 答疑','季刚':'工作室主人','季易生':'工作室主人'};
+function studioRole(p){return p?.description||STUDIO_ROLES[p?.name]||(p?.kind==='agent'?'AI 伙伴':p?.kind==='owner'?'工作室主人':'联系人');}
 function renderChatPresence(){
  const target=$('#chat-receiving');target.replaceChildren();const agents=state.members.filter(p=>p.kind==='agent');
  for(const person of agents.slice(0,3))target.append(presenceBadge(person,agents.length>1));
@@ -327,7 +330,7 @@ function renderMembers() {
   $('#inspector-member-list').replaceChildren();
   for (const p of state.members) {
     const row = el('div', 'member-row'), summary = el('div');
-    summary.append(el('strong', '', p.name), p.kind==='agent'?presenceBadge(p):el('small','',p.kind==='owner'?t('拥有者'):t('联系人')));
+    summary.append(el('strong', '', p.name), el('small','member-role',studioRole(p)), p.kind==='agent'?presenceBadge(p):el('small','',p.kind==='owner'?t('拥有者'):t('联系人')));
     row.append(personAvatar(p), summary);
     if (!p.active) row.append(el('span', 'badge off', 'OFF'));
     $('#inspector-member-list').append(row);
@@ -344,7 +347,7 @@ async function loadActivity(threadId) {
     const recipients = agents.length ? agents : item.recipients;
     state.receiptCounts.set(item.message_id, { total: recipients.length, processed: recipients.filter(r => r.acked_at).length });
     const button = document.querySelector(`[data-message-id="${item.message_id}"] .receipt-button`);
-    if (button) button.textContent = receiptLabel(item.message_id);
+    if (button) { button.textContent = receiptLabel(item.message_id); paintReceipt(button,item.message_id); }
   }
   if (!state.inspector) return;
   $('#activity-list').replaceChildren();
@@ -370,8 +373,10 @@ $('#add-members').addEventListener('click', () => {
 });
 function receiptLabel(messageId) {
   const counts=state.receiptCounts.get(messageId);
-  return counts?.processed===counts?.total&&counts?.total?t('Processed'):t('Sent');
+  if(!counts?.total)return '✓ '+t('Sent');
+  return counts.processed===counts.total?`✓ ${t('Processed')} ${counts.processed}/${counts.total}`:`◐ ${t('Awaiting processing')} ${counts.processed}/${counts.total}`;
 }
+function paintReceipt(button,messageId){const c=state.receiptCounts.get(messageId);button.classList.toggle('is-done',!!c?.total&&c.processed===c.total);button.classList.toggle('is-pending',!!c?.total&&c.processed<c.total);}
 async function messageReceipts(message) {
   try {
     const result=await api(`/messages/${message.id}`);
@@ -386,7 +391,7 @@ function renderMessages(forceScroll=false) {
   if(!state.currentThread)return;
   const list=$('#message-list'),scroll=list.scrollTop,atBottom=list.scrollHeight-scroll-list.clientHeight<100;
   const previousCount=list.querySelectorAll('.message').length;list.replaceChildren();
-  if(!state.messages.length){const empty=el('div','conversation-start');empty.append(conversationAvatar(state.currentThread),el('h2','',chatName(state.currentThread,state.me.id)),el('p','',t('A fresh conversation. Send the first message.')));list.append(empty);}
+  if(!state.messages.length){const empty=el('div','conversation-start');empty.append(conversationAvatar(state.currentThread),el('h2','',chatName(state.currentThread,state.me.id)),el('p','',t('A fresh conversation. Send the first message.')),el('p','start-hint','小提示：@伙伴派任务，状态徽章会告诉你谁处理完了。'));list.append(empty);}
   let previousDay,previous;
   const byId=new Map(state.messages.map(message=>[message.id,message]));
   for(const message of state.messages){
@@ -404,7 +409,7 @@ function renderMessages(forceScroll=false) {
     else if(message.type==='json'){bubble.classList.add('structured-message');const pre=el('pre','message-code');pre.append(el('code','',JSON.stringify(message.content,null,2)));bubble.append(pre);}
     else {const link=el('a','artifact-link',message.type==='artifact'?(message.content.name||message.content.url):message.content);link.href=message.type==='artifact'?message.content.url:message.content;link.target='_blank';link.rel='noopener noreferrer';bubble.append(link);if(message.type==='artifact'){bubble.classList.add('artifact-message');bubble.prepend(el('span','artifact-icon','↗'));}}
     body.append(bubble);
-    const footer=el('div','message-id'),receipt=el('button','receipt-button',receiptLabel(message.id));receipt.type='button';receipt.setAttribute('aria-label',t('Message details'));receipt.addEventListener('click',()=>messageReceipts(message));footer.append(receipt);body.append(footer);
+    const footer=el('div','message-id'),receipt=el('button','receipt-button',receiptLabel(message.id));paintReceipt(receipt,message.id);receipt.type='button';receipt.setAttribute('aria-label',t('Message details'));receipt.addEventListener('click',()=>messageReceipts(message));footer.append(receipt);body.append(footer);
     const actions=el('div','message-actions'),reply=el('button','message-action',t('Reply')),copy=el('button','message-action',t('Copy'));reply.type=copy.type='button';reply.disabled=$('#compose-form').hidden;reply.setAttribute('aria-label',t('Reply to {0}',name));reply.addEventListener('click',()=>composer.reply(message));copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(typeof message.content==='string'?message.content:JSON.stringify(message.content,null,2));toast(t('Message copied'));}catch{toast(t('Could not copy this message'));}});actions.append(reply,copy);article.append(body,actions);list.append(article);previous=message;
   }
   if(atBottom||forceScroll){list.scrollTop=list.scrollHeight;$('#jump-latest').hidden=true;}else{list.scrollTop=scroll;if(state.messages.length>previousCount)$('#jump-latest').hidden=false;}
@@ -518,7 +523,7 @@ function renderPrincipals() {
   for (const p of state.principals.filter(p => p.id!==state.me.id&&(p.active || $('#show-disabled').checked))) {
     const card = el('article', 'principal-card'), top = el('div', 'principal-top');
     top.append(personAvatar(p), el('span', `badge${p.active ? '' : ' off'}`, p.active ? (p.kind === 'agent' ? 'Agent' : p.kind === 'owner' ? t("我") : t("联系人")) : t("已停用")));
-    card.append(top, el('h2', '', p.name), el('p', '', p.description || ''), el('small', 'principal-kind', p.kind === 'agent' ? 'Agent' : t("联系人")));
+    card.append(top, el('h2', '', p.name), el('p', 'principal-role', studioRole(p)), el('small', 'principal-kind', p.kind === 'agent' ? 'Agent' : t("联系人")));
     if(p.kind==='agent')card.append(presenceBadge(p));
     const footer=el('footer'),advanced=el('details','contact-options'),controls=el('div','contact-controls');advanced.append(el('summary','',t('Manage')),controls);
     if(state.me.kind==='owner'){const edit=el('button','secondary',t('Edit profile'));edit.addEventListener('click',()=>editPrincipal(p));controls.append(edit);}

@@ -391,7 +391,7 @@ function renderMessages(forceScroll=false) {
   if(!state.currentThread)return;
   const list=$('#message-list'),scroll=list.scrollTop,atBottom=list.scrollHeight-scroll-list.clientHeight<100;
   const previousCount=list.querySelectorAll('.message').length;list.replaceChildren();
-  if(!state.messages.length){const empty=el('div','conversation-start');empty.append(conversationAvatar(state.currentThread),el('h2','',chatName(state.currentThread,state.me.id)),el('p','',t('A fresh conversation. Send the first message.')),el('p','start-hint','小提示：@伙伴派任务，状态徽章会告诉你谁处理完了。'));list.append(empty);}
+  if(!state.messages.length){const empty=el('div','conversation-start home-conversation');const studio=document.querySelector('#chat-empty .home-studio')?.cloneNode(true);const cards=document.querySelector('#chat-empty .member-cards')?.cloneNode(true);if(studio)empty.append(studio);empty.append(el('h2','',chatName(state.currentThread,state.me.id)),el('p','',t('A fresh conversation. Send the first message.')));if(cards)empty.append(cards);empty.append(el('p','start-hint','小提示：@伙伴派任务，状态徽章会告诉你谁处理完了。'));list.append(empty);}
   let previousDay,previous;
   const byId=new Map(state.messages.map(message=>[message.id,message]));
   for(const message of state.messages){

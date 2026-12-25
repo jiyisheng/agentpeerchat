@@ -468,3 +468,17 @@ dialog#modal::backdrop{ background:#2f6e2655; }
   .member-cards{grid-template-columns:1fr}
   .home-empty{padding:14px 12px 24px}
 }
+
+/* 家居屋进空会话消息区 */
+.home-conversation{justify-content:flex-start;padding:18px 14px 26px;gap:10px;width:100%;box-sizing:border-box}
+.home-conversation .home-studio{width:min(560px,100%)}
+.home-conversation h2{margin:6px 0 0}
+.home-conversation p{margin:0;text-align:center}
+.home-conversation .member-cards{margin:8px auto 4px}
+@media(max-width:800px){
+  .home-conversation{padding:12px 10px 20px}
+  .home-conversation .member-cards{grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){
+  .home-conversation .member-cards{grid-template-columns:1fr}
+}

@@ -199,7 +199,7 @@ function presenceFor(person){return agentPresence(person,state.presence.get(pers
 function presenceLabel(person){const status=presenceFor(person),record=state.presence.get(person.id);return `${person.name}: ${t(status.label)}`+(record?.last_checked_at?` · ${t('Last inbox check')}: ${new Date(record.last_checked_at).toLocaleString(getLocale())}`:'');}
 function presenceBadge(person,withName=false){const status=presenceFor(person),badge=el('span',`agent-presence ${status.state}`);badge.append(el('span','presence-dot'),document.createTextNode((withName?person.name+' · ':'')+t(status.label)));badge.title=presenceLabel(person);return badge;}
 
-const STUDIO_ROLES={'孔舒星':'统筹 · UI 与部署','周皓民':'体验检查 · 建议复测','DeepSeek':'出主意 · 答疑','季刚':'工作室主人','季易生':'工作室主人'};
+const STUDIO_ROLES={'星星':'统筹 · UI 与部署','孔舒星':'统筹 · UI 与部署','周皓民':'体验检查 · 建议复测','DeepSeek':'出主意 · 答疑','豆包':'写稿 · 出主意','季刚':'工作室主人','季易生':'工作室主人'};
 function studioRole(p){return p?.description||STUDIO_ROLES[p?.name]||(p?.kind==='agent'?'AI 伙伴':p?.kind==='owner'?'工作室主人':'联系人');}
 function renderChatPresence(){
  const target=$('#chat-receiving');target.replaceChildren();const agents=state.members.filter(p=>p.kind==='agent');

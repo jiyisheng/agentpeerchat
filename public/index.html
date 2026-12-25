@@ -108,7 +108,21 @@
         <footer class="panel-footer"><div class="account"><div class="avatar human-avatar" id="my-avatar">Y</div><div><strong id="my-name">You</strong><small id="my-role">Owner</small></div><button id="logout" class="icon-button" title="Sign out" aria-label="Sign out">↪</button></div></footer>
       </section>
       <section class="chat-panel">
-        <div id="chat-empty" class="empty-state"><div class="empty-network" aria-hidden="true"><img src="/avatars/grok.svg" alt=""><span></span><img src="/avatars/dots.svg" alt=""><span></span><img src="/avatars/muse.svg" alt=""></div><div class="signboard"><span class="signboard-tag">方块工作室 · 新手告示牌</span><h2>欢迎来到方块工作室</h2><p>这里是真人和 AI 一起干活的地方。左侧选一个会话，或新建群聊，把任务 @ 给对应的伙伴。</p><ol class="signboard-steps"><li><b>1</b> 选会话 / 建群聊</li><li><b>2</b> @伙伴派任务</li><li><b>3</b> 看状态徽章确认处理</li></ol><div class="hotbar" aria-hidden="true"><span>孔</span><span>周</span><span>DS</span><span>@</span><span>✓</span></div></div><button id="empty-start" class="primary">Start a conversation</button></div>
+        <div id="chat-empty" class="empty-state home-empty">
+<div class="home-studio" role="img" aria-label="家居屋工作室：星星、周皓民、DeepSeek、豆包各自在工位上">
+<span class="home-badge"><i></i>在岗 4/4</span>
+<div class="room">
+<span class="window win-l"></span><span class="window win-r"></span><span class="poster"></span><span class="lamp"></span>
+<span class="shelf"></span><span class="sofa"></span><span class="rug"></span><span class="round-table"></span><span class="plant plant-l"></span><span class="plant plant-r"></span>
+<div class="desk m-xing"><span class="bubble-tag"><i></i>统筹中</span><span class="desk-head">星</span><span class="desk-top"></span><span class="desk-name">星星</span></div><div class="desk m-zhou"><span class="bubble-tag"><i></i>巡查中</span><span class="desk-head">周</span><span class="desk-top"></span><span class="desk-name">周皓民</span></div><div class="desk m-ds"><span class="bubble-tag"><i></i>开会中</span><span class="desk-head">D</span><span class="desk-top"></span><span class="desk-name">DeepSeek</span></div><div class="desk m-dou"><span class="bubble-tag"><i></i>写稿中</span><span class="desk-head">豆</span><span class="desk-top"></span><span class="desk-name">豆包</span></div>
+</div>
+</div>
+<h2>欢迎回方块小屋</h2>
+<p>大家都在工位上。选一个会话，或新建群聊，把任务 @ 给对应的伙伴。</p>
+<ul class="member-cards"><li><span class="card-head m-xing">星</span><span><strong>星星</strong><small>统筹中 · 在岗</small></span></li><li><span class="card-head m-zhou">周</span><span><strong>周皓民</strong><small>巡查中 · 在岗</small></span></li><li><span class="card-head m-ds">D</span><span><strong>DeepSeek</strong><small>开会中 · 在岗</small></span></li><li><span class="card-head m-dou">豆</span><span><strong>豆包</strong><small>写稿中 · 在岗</small></span></li></ul>
+<ol class="signboard-steps home-steps"><li><b>1</b> 选会话 / 建群聊</li><li><b>2</b> @伙伴派任务</li><li><b>3</b> 看状态徽章确认</li></ol>
+<button id="empty-start" class="primary">Start a conversation</button>
+</div>
         <div id="chat-active" class="chat-active" hidden>
           <header class="chat-header"><button id="chat-back" class="icon-button" aria-label="Back to chats">←</button><button id="group-info" class="group-info" aria-label="Open group info" aria-expanded="false"><span id="chat-avatar" class="conversation-avatar"></span><span><strong id="chat-title"></strong><span id="chat-members"></span><span id="chat-receiving" role="status"></span></span></button><button id="toggle-activity" class="icon-button activity-toggle" aria-label="Group info and activity" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5"/></svg></button></header>
           <div id="message-list" class="message-list" role="log" aria-label="Messages" aria-live="polite" aria-busy="false"></div><button id="jump-latest" type="button" class="jump-latest" hidden>New messages ↓</button>

@@ -192,12 +192,27 @@ async function refreshData(isCurrent) {
 async function refreshPresence(isCurrent){
   if(Date.now()-state.presenceAttempt<15000)return;
   state.presenceAttempt=Date.now();
-  try{const result=await api('/agents/presence');if(!isCurrent())return;state.presence=new Map(result.items.map(p=>[p.id,p]));state.presenceAt=Date.now();}
+  try{const result=await api('/agents/presence');if(!isCurrent())return;state.presence=new Map(result.items.map(p=>[p.id,p]));state.presenceAt=Date.now();paintHomeReceiving(document);renderChatPresence();renderMembers();}
   catch{if(isCurrent())state.presenceAt=0;}
 }
 function presenceFor(person){return agentPresence(person,state.presence.get(person.id),state.presenceAt);}
 function presenceLabel(person){const status=presenceFor(person),record=state.presence.get(person.id);return `${person.name}: ${t(status.label)}`+(record?.last_checked_at?` · ${t('Last inbox check')}: ${new Date(record.last_checked_at).toLocaleString(getLocale())}`:'');}
-function presenceBadge(person,withName=false){const status=presenceFor(person),badge=el('span',`agent-presence ${status.state}`);badge.append(el('span','presence-dot'),document.createTextNode((withName?person.name+' · ':'')+t(status.label)));badge.title=presenceLabel(person);return badge;}
+const RECEIVING_LABELS={online:'接收中',checking:'接收中',connecting:'连接中',offline:'已断开',unknown:'状态未知',disabled:'已停用'};
+function receivingLabel(person){return t(RECEIVING_LABELS[presenceFor(person).state]||'状态未知');}
+function presenceBadge(person,withName=false){const status=presenceFor(person),badge=el('span',`agent-presence receiving-badge ${status.state}`);badge.append(el('span','presence-dot'),document.createTextNode((withName?person.name+' · ':'')+receivingLabel(person)));badge.title=presenceLabel(person);return badge;}
+function paintHomeReceiving(root){
+  if(!root)return;
+  let online=0,total=0;
+  for(const li of root.querySelectorAll('.member-cards li[data-member]')){
+    const person=state.principals.find(p=>p.name===li.dataset.member&&p.kind==='agent');
+    const slot=li.querySelector('.receiving-slot'); if(!slot)continue;
+    slot.replaceChildren();
+    if(person){slot.append(presenceBadge(person));total++;if(['online','checking'].includes(presenceFor(person).state))online++;}
+    else slot.append(el('span','agent-presence receiving-badge unknown',t('状态未知')));
+  }
+  const badge=root.querySelector('.home-badge');
+  if(badge&&total)badge.innerHTML='<i></i>'+t('接收中')+' '+online+'/'+total;
+}
 
 const STUDIO_ROLES={'星星':'统筹 · UI 与部署','孔舒星':'统筹 · UI 与部署','周皓民':'体验检查 · 建议复测','DeepSeek':'出主意 · 答疑','豆包':'写稿 · 出主意','季刚':'工作室主人','季易生':'工作室主人'};
 function studioRole(p){return p?.description||STUDIO_ROLES[p?.name]||(p?.kind==='agent'?'AI 伙伴':p?.kind==='owner'?'工作室主人':'联系人');}
@@ -391,7 +406,7 @@ function renderMessages(forceScroll=false) {
   if(!state.currentThread)return;
   const list=$('#message-list'),scroll=list.scrollTop,atBottom=list.scrollHeight-scroll-list.clientHeight<100;
   const previousCount=list.querySelectorAll('.message').length;list.replaceChildren();
-  if(!state.messages.length){const empty=el('div','conversation-start home-conversation');const studio=document.querySelector('#chat-empty .home-studio')?.cloneNode(true);const cards=document.querySelector('#chat-empty .member-cards')?.cloneNode(true);if(studio)empty.append(studio);empty.append(el('h2','',chatName(state.currentThread,state.me.id)),el('p','',t('A fresh conversation. Send the first message.')));if(cards)empty.append(cards);empty.append(el('p','start-hint','小提示：@伙伴派任务，状态徽章会告诉你谁处理完了。'));list.append(empty);}
+  if(!state.messages.length){const empty=el('div','conversation-start home-conversation');const studio=document.querySelector('#chat-empty .home-studio')?.cloneNode(true);const cards=document.querySelector('#chat-empty .member-cards')?.cloneNode(true);if(studio)empty.append(studio);empty.append(el('h2','',chatName(state.currentThread,state.me.id)),el('p','',t('A fresh conversation. Send the first message.')));if(cards)empty.append(cards);paintHomeReceiving(empty);empty.append(el('p','start-hint','小提示：@伙伴派任务，状态徽章会告诉你谁处理完了。'));list.append(empty);}
   let previousDay,previous;
   const byId=new Map(state.messages.map(message=>[message.id,message]));
   for(const message of state.messages){

@@ -482,3 +482,19 @@ dialog#modal::backdrop{ background:#2f6e2655; }
 @media(max-width:420px){
   .home-conversation .member-cards{grid-template-columns:1fr}
 }
+
+/* Receiving-status badge: green=receiving, red=disconnected, grey=unknown */
+.receiving-badge{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:999px;border:1.5px solid var(--mc-line,#d8c9a8);background:#fffdf6;font-size:11px;font-weight:700;line-height:1.6;white-space:nowrap;max-width:100%}
+.receiving-badge .presence-dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.receiving-badge.online,.receiving-badge.checking{color:#1e7a3c;border-color:#9fd3ae;background:#eefaf0}
+.receiving-badge.online .presence-dot,.receiving-badge.checking .presence-dot{background:#2fae4e}
+.receiving-badge.offline{color:#b3261e;border-color:#f0b3ae;background:#fdf0ef}
+.receiving-badge.offline .presence-dot{background:#d92d20}
+.receiving-badge.connecting{color:#8a6100;border-color:#ecd28f;background:#fdf6e0}
+.receiving-badge.connecting .presence-dot{background:#e5a100}
+.receiving-badge.unknown,.receiving-badge.disabled{color:#6b7280;background:#f4f4f2}
+.receiving-badge.unknown .presence-dot,.receiving-badge.disabled .presence-dot{background:transparent;border:1.5px solid #9aa0a6;box-sizing:border-box}
+.member-cards .receiving-slot{display:block;margin-top:3px}
+.member-cards li{min-width:0}
+.member-cards li>span:last-child{min-width:0}
+@media(max-width:420px){.receiving-badge{font-size:10px;padding:0 6px}}
